@@ -141,10 +141,14 @@ ways). W-1 is kept, closed, in link:docs/proof-debt.adoc#waivers[`docs/proof-deb
 * `(trusted-base ...)`: the four postulates of `Agda.Primitive` (`Level`,
   `lzero`, `lsuc`, `_⊔_`) with their `BUILTIN` bindings. These are the only
   postulates in the prover-supplied modules of the import cone of
-  `SecretTypes.All`. `scripts/check-trusted-base.sh` asks Agda for the cone
-  (`--dependency-graph`), scans those modules with a comment-aware scanner
-  (`scripts/scan-agda-postulates.awk`, with controls in `tests/trusted-base/`)
-  and compares the result with the one list in `scripts/proof-flags.sh`;
+  `SecretTypes.All`. `scripts/check-trusted-base.sh` runs the standard's
+  shared gate (`scripts/check-agda-trusted-base.sh`, pinned with the receipt
+  tools). It asks Agda for the cone (`--dependency-graph`) and reads the
+  postulates Agda itself reports in it (`--html`, not a lexical scan of the
+  source; its controls, including two postulates on one line split by a
+  semicolon, live in the standard). It compares the prover's postulates with
+  the one list in `scripts/proof-flags.sh`, as the receipt writes it
+  (`grade-receipt.sh --trusted-base`);
 * one `(echo ...)` per history rewrite of a commit that a receipt names
   (§8.5.2): the source commit, its image on main, and the inputs digest of
   each leg, equal at both;
