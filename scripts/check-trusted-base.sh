@@ -9,80 +9,47 @@
 # declare primitives by postulate, and --safe accepts them.  Such a postulate
 # is admissible only if the receipt lists it by name with its binding, and the
 # gate checks that exact list.  This script is that check:
-#   1. run the scanner's controls (tests/trusted-base), so a scanner that
-#      stops finding postulates fails here first;
-#   2. ask Agda for the cone (--dependency-graph, the gate's own flags);
-#   3. scan every prover-supplied module of the cone;
-#   4. compare the result, as a set, with proof_trusted_base.
+#   1. run the standard's shared gate, scripts/check-agda-trusted-base.sh
+#      (pinned with scripts/agda-postulates.js by scripts/grade-receipt.sh).
+#      It type-checks the root under the gate's own flags, reads the
+#      postulates Agda itself reports for the cone (no lexical scan of Agda
+#      source), refuses any postulate in a module under src/, and requires
+#      the prover's postulates to be exactly the receipt's trusted base
+#      (`grade-receipt.sh --trusted-base`, from proof_trusted_base).  Its
+#      controls run in the standard; a live control runs here on every call;
+#   2. require the Agda input set of the receipt to be exactly the
+#      repository's part of the cone that gate reported.
 # Any difference fails.  A prover pin bump that changes the list fails here
 # until proof_trusted_base is updated and the receipt is earned again.
+#
+# Needs agda (the pinned version), bun, and the pinned standards files
+# (scripts/grade-receipt.sh --fetch-reader).
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 export LC_ALL=C
 . scripts/proof-flags.sh
-prover="${AGDA:-agda}"
-scan=scripts/scan-agda-postulates.awk
+gate="${RECEIPT_STD_OVERRIDE:-_build/standards}/scripts/check-agda-trusted-base.sh"
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
+[[ -f "$gate" ]] || { echo "ERROR: $gate is missing (run bash scripts/grade-receipt.sh --fetch-reader)" >&2; exit 1; }
 
-# 1. Controls.  Positive and comment-only fixtures must give their expected
-# lists; the refusal fixtures must be refused (exit 3), never passed.
-for f in tests/trusted-base/*.txt; do
-  name="$(basename -- "$f" .txt)"
-  set +e; awk -v "module=Fixture.$name" -f "$scan" "$f" > "$work/$name.out" 2> "$work/$name.err"; rc=$?; set -e
-  if [[ -f "tests/trusted-base/$name.expected" ]]; then
-    if (( rc != 0 )) || ! diff -u "tests/trusted-base/$name.expected" "$work/$name.out"; then
-      cat "$work/$name.err" >&2
-      echo "FAIL: scanner control $name (rc=$rc)" >&2; exit 1
-    fi
-  elif (( rc != 3 )); then
-    cat "$work/$name.out" >&2
-    echo "FAIL: scanner control $name was not refused (rc=$rc)" >&2; exit 1
-  fi
-done
-echo "PASS: scanner controls ($(ls tests/trusted-base/*.txt | wc -l | tr -d ' ') fixtures)"
-
-# 2. The cone, as Agda reports it under the gate's flags.
+# 1. The shared gate, on the list the receipt writes.  grade-receipt.sh checks
+# the sha256 of every pinned standards file before it runs.
+bash scripts/grade-receipt.sh --trusted-base > "$work/declared" \
+  || { echo 'FAIL: grade-receipt.sh --trusted-base failed' >&2; exit 1; }
 mapfile -t flags < <(proof_flags)
-"$prover" "${flags[@]}" -i src --dependency-graph="$work/cone.dot" "$(proof_agda_root)" > "$work/agda.log" 2>&1 \
-  || { cat "$work/agda.log" >&2; echo 'FAIL: agda could not produce the dependency graph' >&2; exit 1; }
-mapfile -t cone < <(sed -n 's/.*label="\([^"]*\)".*/\1/p' "$work/cone.dot" | sort -u)
-(( ${#cone[@]} > 0 )) || { echo 'FAIL: empty dependency graph' >&2; exit 1; }
-agda_dir="$("$prover" --print-agda-dir)"
+bash "$gate" --root "$(proof_agda_root)" --include src \
+  --expect "$work/declared" --cone-out "$work/cone" -- "${flags[@]}"
 
-# The repository's part of the cone is the Agda input set of the receipt
+# 2. The repository's part of the cone is the Agda input set of the receipt
 # (PROOF-POLICY §8.5.1).  scripts/grade-receipt.sh computes it by a text scan
 # of import statements; it must be exactly the set Agda reports.
-for m in "${cone[@]}"; do
+while IFS= read -r m; do
   rel="src/${m//.//}.agda"
   [[ -f "$rel" ]] && printf '%s\n' "$rel"
-done | LC_ALL=C sort > "$work/cone-repo"
+done < "$work/cone" | LC_ALL=C sort > "$work/cone-repo"
 bash scripts/grade-receipt.sh --inputs agda > "$work/cone-scan"
 if ! diff -u "$work/cone-repo" "$work/cone-scan"; then
   echo 'FAIL: the Agda input set of scripts/grade-receipt.sh differs from the cone agda --dependency-graph reports' >&2
   exit 1
 fi
 echo "PASS: Agda input set ($(wc -l < "$work/cone-repo" | tr -d ' ') repository modules) equals the cone Agda reports"
-
-# 3. Scan the prover-supplied modules.  Every module of the cone is either the
-# development's (under src/) or Agda's (under the prover's lib/prim); a module
-# in neither place fails, so nothing in the cone goes unscanned.
-supplied=0
-: > "$work/found"
-for m in "${cone[@]}"; do
-  rel="${m//.//}.agda"
-  if [[ -f "src/$rel" ]]; then continue; fi
-  path="$agda_dir/lib/prim/$rel"
-  [[ -f "$path" ]] || { echo "FAIL: module $m of the cone is neither under src/ nor under $agda_dir/lib/prim" >&2; exit 1; }
-  supplied=$((supplied + 1))
-  awk -v "module=$m" -f "$scan" "$path" >> "$work/found"
-done
-
-# 4. Compare with the declared list.
-sort -u "$work/found" > "$work/found.sorted"
-proof_trusted_base | sort -u > "$work/declared.sorted"
-if ! diff -u "$work/declared.sorted" "$work/found.sorted" > "$work/diff"; then
-  cat "$work/diff" >&2
-  echo 'FAIL: the prover-supplied postulates of the cone differ from proof_trusted_base (scripts/proof-flags.sh)' >&2
-  exit 1
-fi
-echo "PASS: trusted base: $(wc -l < "$work/found.sorted" | tr -d ' ') prover postulates in $supplied prover-supplied modules of the cone, each BUILTIN-bound and listed; no other postulate"
