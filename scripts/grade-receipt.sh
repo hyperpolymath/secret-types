@@ -42,22 +42,28 @@ RECEIPT_SCRIPT=scripts/grade-receipt.sh
 # sha256: the generator (scripts/proof-receipt.sh), the reader readProofReceipt
 # (1-formats/deed/tools/deed_lint.js), the reference digest
 # (scripts/proof-inputs-sha256.sh) and the shared git checker of §8.5.3
-# (scripts/check-proof-receipt.sh).  They keep the standards layout under
+# (scripts/check-proof-receipt.sh), and the shared trusted-base gate of
+# §8.4 (scripts/check-agda-trusted-base.sh with scripts/agda-postulates.js,
+# run by scripts/check-trusted-base.sh).  They keep the standards layout under
 # _build/standards, because the checker finds the reader and the digest
 # script by their paths.  Mathesis pins the same reader and runs the same
 # checker.
-RECEIPT_STANDARDS_COMMIT="${RECEIPT_STANDARDS_COMMIT_OVERRIDE:-940a27af1e25a73a2d55daa78d0763e6749fd935}"
-GENERATOR_SHA256=47e9e5596e69574440260e4372c4b400f6c5f97192ff04292a59bffc4c215fe8
-READER_SHA256=29278b46654bdee70e8e1ff4a7ff8cb810e04b618c9ca1520a6979d6c4c91f18
+RECEIPT_STANDARDS_COMMIT="${RECEIPT_STANDARDS_COMMIT_OVERRIDE:-5addf98b2531feb7d65a27f52ca229992f26dfea}"
+GENERATOR_SHA256=d496cefa0da322d36df6307aac08abda6af62fc4d4faa8091ca744ecd7d4a898
+READER_SHA256=bd276e4046066926bdfb65f474271e2ddba57467cc237e9e7ec56c894577b04d
 DIGEST_SHA256=dfc6dde01a3a79df638eebe4cad0eae584d8f17280077e149174c0667e9508f4
 CHECKER_SHA256=f2375747238464535d1b4a61f658f07cb2f8504c69bfb1812311c79429a4e23e
+TB_GATE_SHA256=20bf3a8ddf0864d8ac731a6b6593f032d449067387d45abe821fbc516c1e03ed
+TB_READER_SHA256=fe5c49cc36e3e3b7606d94cadfc390eb4c806139e1238785c803ab56a80a9fa8
 RECEIPT_STD="${RECEIPT_STD_OVERRIDE:-_build/standards}"
 
 pinned_files() {
   printf '%s %s\n' scripts/proof-receipt.sh "$GENERATOR_SHA256" \
     1-formats/deed/tools/deed_lint.js "$READER_SHA256" \
     scripts/proof-inputs-sha256.sh "$DIGEST_SHA256" \
-    scripts/check-proof-receipt.sh "$CHECKER_SHA256"
+    scripts/check-proof-receipt.sh "$CHECKER_SHA256" \
+    scripts/check-agda-trusted-base.sh "$TB_GATE_SHA256" \
+    scripts/agda-postulates.js "$TB_READER_SHA256"
 }
 fetch_pinned() {
   local path sum dest raw="https://raw.githubusercontent.com/metadatastician/standards/$RECEIPT_STANDARDS_COMMIT"
