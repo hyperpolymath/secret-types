@@ -26,15 +26,20 @@ invocation, which this repository has met since waiver W-1 closed.
 |===
 | Claim | PWG | Why not higher
 
-| N-1, N-2, N-3, N-7, N-8, N-9 | *`PWG-1`*
-| PWG-1 is the top grade. The pinned reader derives it from
+| N-1, N-2, N-3, N-7, N-8, N-9 | *`PWG-2ii`*
+| Not `PWG-1`: none of the three checkers ran in an isolated image. The
+  pinned reader derives `PWG-2ii` from
   link:verification/receipts/agda_praxis.deed[the receipt], whose
   `:source-commit` is `89302d2` on main. CI run
   https://github.com/hyperpolymath/secret-types/actions/runs/44224818557[44224818557]
-  checked all three witnesses on that commit, each in an image pinned by its
-  digest, as PROOF-POLICY §8.2 requires for PWG-1 (owner ruling 2026-11-16,
-  standards #1625): the Agda leg in `debian:13-slim@sha256:a29215f6…`, the
-  Rocq and Lean legs in `ubuntu:24.04@sha256:73b99939…`. The Agda proof is PROVEN
+  checked all three witnesses on that commit, each in a base image pinned by
+  its digest: the Agda leg in `debian:13-slim@sha256:a29215f6…`, the Rocq and
+  Lean legs in `ubuntu:24.04@sha256:73b99939…`. Each checker was installed
+  into its image when the job ran. Under the owner's ruling of 2026-11-30 (PROOF-POLICY §8.2, standards #1725), which replaces the
+  2026-11-16 reading (standards #1625), that is not isolated: `PWG-1` needs an
+  image that ships its checker, on the standard's
+  `3-practice/proof-checker-images.json`. The reader at standards `940a27a`
+  derived `PWG-1` from the same receipts. The Agda proof is PROVEN
   under the canonical invocation
   `agda --safe --without-K --cubical-compatible`, with stronger flags besides
   (`scripts/proof-flags.sh`). Both §2 legs are re-proved in Rocq and in Lean,

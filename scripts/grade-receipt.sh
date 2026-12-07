@@ -13,7 +13,10 @@
 # fetched with the reader, the reference digest and the shared git checker at
 # ONE pinned standards commit, each file checked against its sha256.
 #
-#   --fetch-reader       fetch the four pinned standards files into _build/
+#   --fetch-reader       fetch the pinned standards files into _build/
+#   --build-reader       build the trusted-base reader (standards
+#                        tools/agda-postulates, Rust) from the same pinned
+#                        commit into _build/standards/reader (needs cargo)
 #   --write | --check | --digest P | --inputs P | --run-row P ... | --emit-run ROWS --out FILE
 #                        the modes of proof-receipt.sh (see its header)
 #
@@ -42,19 +45,21 @@ RECEIPT_SCRIPT=scripts/grade-receipt.sh
 # sha256: the generator (scripts/proof-receipt.sh), the reader readProofReceipt
 # (1-formats/deed/tools/deed_lint.js), the reference digest
 # (scripts/proof-inputs-sha256.sh) and the shared git checker of §8.5.3
-# (scripts/check-proof-receipt.sh), and the shared trusted-base gate of
-# §8.4 (scripts/check-agda-trusted-base.sh with scripts/agda-postulates.js,
-# run by scripts/check-trusted-base.sh).  They keep the standards layout under
-# _build/standards, because the checker finds the reader and the digest
+# (scripts/check-proof-receipt.sh), the shared trusted-base gate of §8.4
+# (scripts/check-agda-trusted-base.sh, run by scripts/check-trusted-base.sh;
+# its reader tools/agda-postulates is built from the same commit by
+# --build-reader) and the checker-image list of §8.2
+# (3-practice/proof-checker-images.json, which the generator reads).  They
+# keep the standards layout under _build/standards, because the checker finds the reader and the digest
 # script by their paths.  Mathesis pins the same reader and runs the same
 # checker.
-RECEIPT_STANDARDS_COMMIT="${RECEIPT_STANDARDS_COMMIT_OVERRIDE:-5addf98b2531feb7d65a27f52ca229992f26dfea}"
-GENERATOR_SHA256=d496cefa0da322d36df6307aac08abda6af62fc4d4faa8091ca744ecd7d4a898
-READER_SHA256=bd276e4046066926bdfb65f474271e2ddba57467cc237e9e7ec56c894577b04d
+RECEIPT_STANDARDS_COMMIT="${RECEIPT_STANDARDS_COMMIT_OVERRIDE:-6b47b5f906e383e4685e1b3d7b2d8c25fc82fc27}"
+GENERATOR_SHA256=b5b34b9d322024f0eeec92d6392908348c62efa30e832b3066d62787715590dc
+READER_SHA256=d5f1ec02303262a88fca832a553b9747ca220b8f6a0e5fd194ceace412696ca3
 DIGEST_SHA256=dfc6dde01a3a79df638eebe4cad0eae584d8f17280077e149174c0667e9508f4
-CHECKER_SHA256=f2375747238464535d1b4a61f658f07cb2f8504c69bfb1812311c79429a4e23e
-TB_GATE_SHA256=20bf3a8ddf0864d8ac731a6b6593f032d449067387d45abe821fbc516c1e03ed
-TB_READER_SHA256=fe5c49cc36e3e3b7606d94cadfc390eb4c806139e1238785c803ab56a80a9fa8
+CHECKER_SHA256=f18d798a32bfb0ab65d0935752c000b4464776c459a4ec05bf0284d28475107a
+TB_GATE_SHA256=d5c6bc46f1e3bd4731cf5c6a39620ab8327bbef66901c9916ef7a883ee810f45
+IMAGES_SHA256=7ed480d915b8c135bd4cfbed048e546d83e6d93ff2275c4a2c0580e555d6ff7f
 RECEIPT_STD="${RECEIPT_STD_OVERRIDE:-_build/standards}"
 
 pinned_files() {
@@ -63,7 +68,7 @@ pinned_files() {
     scripts/proof-inputs-sha256.sh "$DIGEST_SHA256" \
     scripts/check-proof-receipt.sh "$CHECKER_SHA256" \
     scripts/check-agda-trusted-base.sh "$TB_GATE_SHA256" \
-    scripts/agda-postulates.js "$TB_READER_SHA256"
+    3-practice/proof-checker-images.json "$IMAGES_SHA256"
 }
 fetch_pinned() {
   local path sum dest raw="https://raw.githubusercontent.com/metadatastician/standards/$RECEIPT_STANDARDS_COMMIT"
@@ -73,6 +78,14 @@ fetch_pinned() {
     echo "$sum  $dest.tmp" | sha256sum --check --strict >/dev/null || { rm -f "$dest.tmp"; printf 'ERROR: the fetched %s does not match its pinned sha256\n' "$path" >&2; exit 1; }
     mv "$dest.tmp" "$dest"; printf 'FETCHED %s (standards %s) to %s\n' "$path" "${RECEIPT_STANDARDS_COMMIT:0:12}" "$dest"
   done < <(pinned_files)
+}
+# The reader of scripts/check-agda-trusted-base.sh, built from the pinned
+# commit as PROOF-POLICY §8.4 says (cargo install --locked --git … --rev).
+build_reader() {
+  command -v cargo >/dev/null || { printf 'ERROR: cargo is needed to build the trusted-base reader\n' >&2; exit 1; }
+  cargo install --locked --quiet --force --git https://github.com/metadatastician/standards \
+    --rev "$RECEIPT_STANDARDS_COMMIT" --root "$RECEIPT_STD/reader" agda-postulates
+  printf 'BUILT %s/reader/bin/agda-postulates (standards %s)\n' "$RECEIPT_STD" "${RECEIPT_STANDARDS_COMMIT:0:12}"
 }
 check_pinned() {
   local path sum
@@ -206,8 +219,9 @@ receipt_status_ids() { grep -oE '^\| N-[0-9]+ ' PROOF-STATUS.adoc | tr -d '| ' |
 receipt_recorded_legs() { grep -oE '^\| N-[0-9]+$' verification/legs/README.adoc 2>/dev/null | tr -d '| ' || true; }
 
 case "${1:-}" in
-  -h|--help) sed -n '5,19p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  -h|--help) sed -n '5,22p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
   --fetch-reader) fetch_pinned; exit 0 ;;
+  --build-reader) build_reader; exit 0 ;;
 esac
 check_pinned
 . "$RECEIPT_STD/scripts/proof-receipt.sh"
