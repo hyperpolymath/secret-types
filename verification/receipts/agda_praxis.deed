@@ -7,7 +7,7 @@
 ;; checked with the reference script of the standard.  The grade is derived,
 ;; never typed:
 ;;   bun deed_lint.js --proof-receipt-json verification/receipts/agda_praxis.deed
-;; with the reader at standards 5addf98b2531feb7d65a27f52ca229992f26dfea.
+;; with the reader at standards 6b47b5f906e383e4685e1b3d7b2d8c25fc82fc27.
 ;; Demonstrations N-4, N-5 and N-6 are not theorems (§8.1) and have no claim here.
 ;; The trusted base is what scripts/check-trusted-base.sh finds in the
 ;; prover-supplied modules of the import cone of src/SecretTypes/All.agda.
@@ -22,7 +22,7 @@
     (primitive :prover agda :module "Agda.Primitive" :name "lzero" :binding "BUILTIN LEVELZERO")
     (primitive :prover agda :module "Agda.Primitive" :name "lsuc" :binding "BUILTIN LEVELSUC")
     (primitive :prover agda :module "Agda.Primitive" :name "_⊔_" :binding "BUILTIN LEVELMAX"))
-  (claim :id "N-1" :pwg PWG-1 :foundation-diverse #f
+  (claim :id "N-1" :pwg PWG-2ii :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: --safe; trusted base (no postulates under src/SecretTypes or tests); trusted base: 4 prover postulates in 6 prover-supplied modules of the cone, each BUILTIN-bound and listed; no other postulate
       (receipt :run "https://github.com/hyperpolymath/secret-types/actions/runs/44224818557/attempts/1"
@@ -142,7 +142,7 @@
                :invocation "lake build; lake env lean Axioms.lean (in verification/legs/lean)"
                :state superseded
                :reason "local run outside CI, kept as lineage only; replaced by the CI run https://github.com/hyperpolymath/secret-types/actions/runs/43448301280/attempts/1")))
-  (claim :id "N-2" :pwg PWG-1 :foundation-diverse #f
+  (claim :id "N-2" :pwg PWG-2ii :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: --safe; trusted base (no postulates under src/SecretTypes or tests); trusted base: 4 prover postulates in 6 prover-supplied modules of the cone, each BUILTIN-bound and listed; no other postulate
       (receipt :run "https://github.com/hyperpolymath/secret-types/actions/runs/44224818557/attempts/1"
@@ -262,7 +262,7 @@
                :invocation "lake build; lake env lean Axioms.lean (in verification/legs/lean)"
                :state superseded
                :reason "local run outside CI, kept as lineage only; replaced by the CI run https://github.com/hyperpolymath/secret-types/actions/runs/43448301280/attempts/1")))
-  (claim :id "N-3" :pwg PWG-1 :foundation-diverse #f
+  (claim :id "N-3" :pwg PWG-2ii :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: --safe; trusted base (no postulates under src/SecretTypes or tests); trusted base: 4 prover postulates in 6 prover-supplied modules of the cone, each BUILTIN-bound and listed; no other postulate
       (receipt :run "https://github.com/hyperpolymath/secret-types/actions/runs/44224818557/attempts/1"
@@ -382,7 +382,7 @@
                :invocation "lake build; lake env lean Axioms.lean (in verification/legs/lean)"
                :state superseded
                :reason "local run outside CI, kept as lineage only; replaced by the CI run https://github.com/hyperpolymath/secret-types/actions/runs/43448301280/attempts/1")))
-  (claim :id "N-7" :pwg PWG-1 :foundation-diverse #f
+  (claim :id "N-7" :pwg PWG-2ii :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: --safe; trusted base (no postulates under src/SecretTypes or tests); trusted base: 4 prover postulates in 6 prover-supplied modules of the cone, each BUILTIN-bound and listed; no other postulate
       (receipt :run "https://github.com/hyperpolymath/secret-types/actions/runs/44224818557/attempts/1"
@@ -502,7 +502,7 @@
                :invocation "lake build; lake env lean Axioms.lean (in verification/legs/lean)"
                :state superseded
                :reason "local run outside CI, kept as lineage only; replaced by the CI run https://github.com/hyperpolymath/secret-types/actions/runs/43448301280/attempts/1")))
-  (claim :id "N-8" :pwg PWG-1 :foundation-diverse #f
+  (claim :id "N-8" :pwg PWG-2ii :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: --safe; trusted base (no postulates under src/SecretTypes or tests); trusted base: 4 prover postulates in 6 prover-supplied modules of the cone, each BUILTIN-bound and listed; no other postulate
       (receipt :run "https://github.com/hyperpolymath/secret-types/actions/runs/44224818557/attempts/1"
@@ -622,7 +622,7 @@
                :invocation "lake build; lake env lean Axioms.lean (in verification/legs/lean)"
                :state superseded
                :reason "local run outside CI, kept as lineage only; replaced by the CI run https://github.com/hyperpolymath/secret-types/actions/runs/43448301280/attempts/1")))
-  (claim :id "N-9" :pwg PWG-1 :foundation-diverse #f
+  (claim :id "N-9" :pwg PWG-2ii :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: --safe; trusted base (no postulates under src/SecretTypes or tests); trusted base: 4 prover postulates in 6 prover-supplied modules of the cone, each BUILTIN-bound and listed; no other postulate
       (receipt :run "https://github.com/hyperpolymath/secret-types/actions/runs/44224818557/attempts/1"
