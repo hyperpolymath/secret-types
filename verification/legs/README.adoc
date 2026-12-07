@@ -177,9 +177,10 @@ N-4, N-5 and N-6 have no leg. They are checked demonstrations, not theorems
   independent of Agda's, but all three are dependent type theories. The tag
   needs a witness in a different foundation, such as Isabelle/HOL, and none
   exists.
-* The grade, `PWG-1`, rests on the receipts of one CI run
+* The grade, `PWG-2ii`, rests on the receipts of one CI run
   (https://github.com/hyperpolymath/secret-types/actions/runs/44224818557[44224818557]
-  on commit `89302d2` on main), with every leg checked in a digest-pinned image
-  (§8.2). A change to any leg's inputs drops the grade until a new run is
+  on commit `89302d2` on main), with every leg checked in a digest-pinned base
+  image into which its checker was installed. That is not isolated under
+  the owner's ruling of 2026-11-30 (PROOF-POLICY §8.2, standards #1725), so no leg counts toward `PWG-1`. A change to any leg's inputs drops the grade until a new run is
   recorded (§8.4);
   link:../../PROOF-STATUS.adoc[`PROOF-STATUS.adoc`] gives the derivation.

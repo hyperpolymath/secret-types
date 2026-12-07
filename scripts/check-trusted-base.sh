@@ -10,7 +10,8 @@
 # is admissible only if the receipt lists it by name with its binding, and the
 # gate checks that exact list.  This script is that check:
 #   1. run the standard's shared gate, scripts/check-agda-trusted-base.sh
-#      (pinned with scripts/agda-postulates.js by scripts/grade-receipt.sh).
+#      (pinned by scripts/grade-receipt.sh, with its reader tools/agda-postulates
+#      built from the same standards commit by `grade-receipt.sh --build-reader`).
 #      It type-checks the root under the gate's own flags, reads the
 #      postulates Agda itself reports for the cone (no lexical scan of Agda
 #      source), refuses any postulate in a module under src/, and requires
@@ -22,8 +23,10 @@
 # Any difference fails.  A prover pin bump that changes the list fails here
 # until proof_trusted_base is updated and the receipt is earned again.
 #
-# Needs agda (the pinned version), bun, and the pinned standards files
-# (scripts/grade-receipt.sh --fetch-reader).
+# Needs agda (the pinned version), the pinned standards files
+# (scripts/grade-receipt.sh --fetch-reader) and the reader built from the same
+# commit (scripts/grade-receipt.sh --build-reader; AGDA_POSTULATES overrides
+# where it is found).
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 export LC_ALL=C
@@ -31,6 +34,9 @@ export LC_ALL=C
 gate="${RECEIPT_STD_OVERRIDE:-_build/standards}/scripts/check-agda-trusted-base.sh"
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 [[ -f "$gate" ]] || { echo "ERROR: $gate is missing (run bash scripts/grade-receipt.sh --fetch-reader)" >&2; exit 1; }
+std="${RECEIPT_STD_OVERRIDE:-_build/standards}"; [[ "$std" == /* ]] || std="$PWD/$std"
+export AGDA_POSTULATES="${AGDA_POSTULATES:-$std/reader/bin/agda-postulates}"
+[[ -x "$AGDA_POSTULATES" ]] || { echo "ERROR: the trusted-base reader $AGDA_POSTULATES is missing (run bash scripts/grade-receipt.sh --build-reader)" >&2; exit 1; }
 
 # 1. The shared gate, on the list the receipt writes.  grade-receipt.sh checks
 # the sha256 of every pinned standards file before it runs.

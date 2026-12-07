@@ -8,6 +8,22 @@ https://semver.org/spec/v2.0.0.html[Semantic Versioning].
 
 === [Unreleased]
 
+==== Changed
+
+* **`PWG-2ii` under the isolation rule of the owner's ruling of 2026-11-30 (PROOF-POLICY §8.2, standards #1725).** The receipt tools are
+  repinned to standards `6b47b5f`, whose reader counts a witness toward
+  `PWG-1` only when its checker ran in an image that ships it, listed in
+  `3-practice/proof-checker-images.json` (now pinned with the other files). The
+  Agda checker is `agda-bin` installed into `debian:13-slim`; Coq 8.18 and
+  Lean 4.24.0 are installed into `ubuntu:24.04`. None is listed, so the reader
+  derives `PWG-2ii` for N-1..N-3 and N-7..N-9, 6 of 6, from the unchanged
+  receipts of run 44224818557. README, PROOF-STATUS, the legs README and the
+  proof-debt record say so.
+* **The trusted-base reader is the standard's Rust `tools/agda-postulates`**
+  (standards #1734, which removed `scripts/agda-postulates.js`).
+  `grade-receipt.sh --build-reader` builds it from the pinned commit, and the
+  proofs job installs Debian's `cargo` for it instead of Bun.
+
 ==== Fixed
 
 * **`PWG-1` again: the first run on main with every leg in a pinned image is

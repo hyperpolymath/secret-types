@@ -80,9 +80,11 @@ Secret → Echo for `nextgen-typing/docs/TYPE-CONNECTIONS.adoc`.
 *Grade.* The proof receipt
 (link:verification/receipts/agda_praxis.deed[`verification/receipts/agda_praxis.deed`],
 `PROOF-POLICY.adoc` §8.5.1) describes commit `89302d2` on main. It holds the
-receipts of CI run 44224818557 on that commit, which checked every leg in an
-image pinned by its digest (§8.2). From them the pinned reader derives Proof
-Witness Grade **`PWG-1`** for each proved claim. The grade is what the reader
+receipts of CI run 44224818557 on that commit, which checked every leg in a
+base image pinned by its digest, with the checker installed when the job ran.
+From them the pinned reader derives Proof Witness Grade **`PWG-2ii`** for each
+proved claim. `PWG-1` needs an image that ships its checker (the owner's ruling of 2026-11-30 (PROOF-POLICY §8.2, standards #1725)), and
+none of the three checkers runs in one yet. The grade is what the reader
 derives, never a value typed here. The proved claims type-check in Agda under the
 canonical §2.1 invocation, `--cubical-compatible` included, with stronger flags
 besides (`scripts/proof-flags.sh`). Each is also re-proved by hand in Rocq
