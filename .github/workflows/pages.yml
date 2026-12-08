@@ -12,9 +12,7 @@ on:
       - .github/workflows/pages.yml
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: read
+permissions: {}
 
 # Serialise Pages deploys; never cancel an in-flight deploy.
 concurrency:
@@ -23,6 +21,9 @@ concurrency:
 
 jobs:
   build:
+    permissions:
+      contents: read
+      pages: read
     # A cold Cabal store must compile Pandoc before the site generator.
     timeout-minutes: 60
     runs-on: ubuntu-24.04
