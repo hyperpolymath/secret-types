@@ -440,7 +440,7 @@ jobs:
       - name: Verify the recorded release and compare with standards
         run: |
           set -euo pipefail
-          curl -fsSL --retry 3 --max-time 30 \
+          curl --fail --silent --show-error --proto '=https' --retry 3 --max-time 30 \
             https://raw.githubusercontent.com/metadatastician/standards/main/canon.lock \
             -o "$RUNNER_TEMP/canon.lock"
           bash scripts/check-canon-provenance.sh secret-types_chora.deed "$RUNNER_TEMP/canon.lock" \

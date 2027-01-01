@@ -21,18 +21,18 @@ gates = { path = "gates", sha256 = "$3" }
 EOF
 }
 expect() {
-  printf '(repo-deed %s)\n' "$4" > "$tmp/deed"
-  local actual=fail
-  if GITHUB_REPOSITORY_ID="$3" bash scripts/check-canon-provenance.sh \
+  local label=$1 expected=$2 repo_id=$3 clause=$4 actual=fail
+  printf '(repo-deed %s)\n' "$clause" > "$tmp/deed"
+  if GITHUB_REPOSITORY_ID="$repo_id" bash scripts/check-canon-provenance.sh \
     "$tmp/deed" "$tmp/lock" > "$tmp/out" 2>&1; then
     actual=pass
   fi
-  if [[ $actual != "$2" ]]; then
+  if [[ $actual != "$expected" ]]; then
     cat "$tmp/out" >&2
-    echo "Failed case $1 (expected $2)" >&2
+    echo "Failed case $label (expected $expected)" >&2
     exit 1
   fi
-  echo "ok $1"
+  echo "ok $label"
 }
 write_lock 2.1.5 "$crit" "$gates"
 expect exact pass "$spine" "$historical"
